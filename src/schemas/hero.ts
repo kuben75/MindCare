@@ -24,8 +24,12 @@ export const heroTemplateSchema = z.object({
     imageStyle: z.enum(["HORIZONTAL", "VERTICAL", "SQUARE"]).optional(),
     showPrimaryButton: z.boolean().optional(),
     primaryButtonText: z.string().trim().max(100, "Tekst przycisku jest za długi").optional(),
-    primaryButtonLink: safeLink.optional(),
+    // Empty is fine when the button is hidden (older templates may have no link saved).
+    primaryButtonLink: z.union([z.literal(""), safeLink]).optional(),
     showZnanyLekarz: z.boolean().optional(),
-});
+}).refine(
+    (data) => !(data.showPrimaryButton !== false && data.primaryButtonLink === ""),
+    { message: "Podaj link przycisku albo ukryj przycisk", path: ["primaryButtonLink"] }
+);
 
 export type HeroTemplateInput = z.infer<typeof heroTemplateSchema>;

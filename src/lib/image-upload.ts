@@ -27,9 +27,66 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number):
     return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
+/** Formats the upload endpoint accepts as-is. */
+const SERVER_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const UNREADABLE_MESSAGE = "Nie udało się odczytać zdjęcia. Zapisz je jako JPG lub PNG i spróbuj ponownie.";
+
+/** iPhone photos: HEIC/HEIF. Windows often reports an empty MIME type for them, so check the extension too. */
+export function isHeic(file: File): boolean {
+    return /^image\/hei[cf](-sequence)?$/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
+}
+
+type DecodedImage = { source: CanvasImageSource; width: number; height: number; release: () => void };
+
+function decodeWithImageElement(file: Blob): Promise<DecodedImage> {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => resolve({
+            source: img, width: img.naturalWidth, height: img.naturalHeight,
+            release: () => URL.revokeObjectURL(url),
+        });
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode failed")); };
+        img.src = url;
+    });
+}
+
+/**
+ * Decodes an image, falling back step by step. Older Safari/Firefox throw a TypeError for the
+ * `imageOrientation: "from-image"` option, which used to make every photo above 4 MB fail.
+ */
+export async function decodeImage(file: Blob): Promise<DecodedImage> {
+    if (typeof createImageBitmap === "function") {
+        for (const options of [{ imageOrientation: "from-image" } as ImageBitmapOptions, undefined]) {
+            try {
+                const bitmap = options ? await createImageBitmap(file, options) : await createImageBitmap(file);
+                return { source: bitmap, width: bitmap.width, height: bitmap.height, release: () => bitmap.close() };
+            } catch {
+                // try the next decoder
+            }
+        }
+    }
+    // <img> honours EXIF orientation and decodes HEIC in Safari.
+    return decodeWithImageElement(file);
+}
+
+async function convertHeicToJpeg(file: File): Promise<File> {
+    try {
+        // The "csp" build avoids eval/new Function (blocked by our CSP); it needs only
+        // worker-src blob: and 'wasm-unsafe-eval', both allowed in next.config.ts.
+        const { heicTo } = await import("heic-to/csp");
+        const blob = await heicTo({ blob: file, type: "image/jpeg", quality: 0.9 });
+        const baseName = file.name.replace(/\.[^.]*$/, "") || "zdjecie";
+        return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+    } catch {
+        throw new ImageUploadError("Nie udało się przekonwertować zdjęcia HEIC z iPhone'a. Zapisz je jako JPG i spróbuj ponownie.");
+    }
+}
+
 /** Downscales and re-encodes an image so it fits the upload limit. */
 export async function prepareImageForUpload(file: File): Promise<File> {
-    if (!file.type.startsWith("image/")) {
+    const heic = isHeic(file);
+    if (!file.type.startsWith("image/") && !heic) {
         throw new ImageUploadError("Wybrany plik nie jest obrazem.");
     }
 
@@ -40,19 +97,22 @@ export async function prepareImageForUpload(file: File): Promise<File> {
         return file;
     }
 
-    let bitmap: ImageBitmap;
+    let decoded: DecodedImage;
     try {
-        bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+        decoded = await decodeImage(file);
     } catch {
-        // Format the browser can't decode (e.g. HEIC outside Safari).
-        if (file.size <= MAX_UPLOAD_BYTES) return file;
-        throw new ImageUploadError("Nie udało się odczytać zdjęcia. Zapisz je jako JPG lub PNG i spróbuj ponownie.");
+        if (heic) {
+            // Chrome/Edge/Firefox can't decode HEIC natively — convert it in the browser first.
+            return prepareImageForUpload(await convertHeicToJpeg(file));
+        }
+        if (SERVER_TYPES.includes(file.type) && file.size <= MAX_UPLOAD_BYTES) return file;
+        throw new ImageUploadError(UNREADABLE_MESSAGE);
     }
 
-    const target = fitWithin(bitmap.width, bitmap.height);
-    const alreadySmall = file.size <= SKIP_BELOW_BYTES && target.width === bitmap.width && target.height === bitmap.height;
+    const target = fitWithin(decoded.width, decoded.height);
+    const alreadySmall = file.size <= SKIP_BELOW_BYTES && target.width === decoded.width && target.height === decoded.height;
     if (alreadySmall && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-        bitmap.close();
+        decoded.release();
         return file;
     }
 
@@ -61,12 +121,12 @@ export async function prepareImageForUpload(file: File): Promise<File> {
     canvas.height = target.height;
     const ctx = canvas.getContext("2d");
     if (!ctx) {
-        bitmap.close();
-        if (file.size <= MAX_UPLOAD_BYTES) return file;
+        decoded.release();
+        if (SERVER_TYPES.includes(file.type) && file.size <= MAX_UPLOAD_BYTES) return file;
         throw new ImageUploadError("Twoja przeglądarka nie potrafi zmniejszyć zdjęcia. Wybierz mniejszy plik.");
     }
-    ctx.drawImage(bitmap, 0, 0, target.width, target.height);
-    bitmap.close();
+    ctx.drawImage(decoded.source, 0, 0, target.width, target.height);
+    decoded.release();
 
     for (const quality of [0.85, 0.75, 0.6]) {
         let blob = await canvasToBlob(canvas, "image/webp", quality);

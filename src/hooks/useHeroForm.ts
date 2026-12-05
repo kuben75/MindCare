@@ -1,4 +1,4 @@
-import { ImageUploadError, uploadImage } from "@/lib/image-upload";
+import { ImageUploadError, prepareImageForUpload, uploadImage } from "@/lib/image-upload";
 import {useRouter} from "next/navigation";
 import {useToast} from "@/hooks/useToast";
 import React, {useState} from "react";
@@ -23,16 +23,38 @@ export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
     const [isLoading, setIsLoading] = useState(false);
     const isEditMode = !!initialData?.id;
 
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setImageFile(file);
-            setPreviewUrl(URL.createObjectURL(file));
+    const [isPreparingImage, setIsPreparingImage] = useState(false);
+
+    const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const input = e.target;
+        const file = input.files?.[0];
+        // Reset so picking the same file again (e.g. after an error) still fires onChange.
+        input.value = "";
+        if (!file) return;
+
+        // Prepare right away (HEIC conversion, downscaling) so problems show up on selection,
+        // with a readable message, instead of failing silently on save.
+        setIsPreparingImage(true);
+        try {
+            const prepared = await prepareImageForUpload(file);
+            setImageFile(prepared);
+            setPreviewUrl((old) => {
+                if (old.startsWith("blob:")) URL.revokeObjectURL(old);
+                return URL.createObjectURL(prepared);
+            });
+        } catch (error) {
+            showToast(error instanceof ImageUploadError ? error.message : "Nie udało się przygotować zdjęcia. Spróbuj inny plik.", "error");
+        } finally {
+            setIsPreparingImage(false);
         }
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (isPreparingImage) {
+            showToast("Poczekaj, zdjęcie jest jeszcze przygotowywane.", "error");
+            return;
+        }
         setIsLoading(true);
 
         try {
@@ -76,7 +98,7 @@ export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
         subtitle, setSubtitle,
         layout, setLayout,
         imageStyle, setImageStyle,
-        imageFile, handleImageChange,
+        imageFile, handleImageChange, isPreparingImage,
         previewUrl,
         showPrimaryButton, setShowPrimaryButton,
         primaryButtonText, setPrimaryButtonText,

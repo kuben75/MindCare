@@ -23,6 +23,7 @@
     "bcryptjs": "^3.0.3",
     "editorjs-html": "^4.0.5",
     "framer-motion": "^12.40.0",
+    "heic-to": "^1.6.7",
     "luxon": "^3.7.2",
     "next": "16.4.6",
     "next-auth": "^4.24.15",

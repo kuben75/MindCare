@@ -15,7 +15,7 @@ const  {
     subtitle, setSubtitle,
     layout, setLayout,
     imageStyle, setImageStyle,
-     handleImageChange,
+     handleImageChange, isPreparingImage,
     previewUrl,
     showPrimaryButton, setShowPrimaryButton,
     primaryButtonText, setPrimaryButtonText,
@@ -128,7 +128,13 @@ const  {
                         <div>
                             <label className="block text-[10px] font-bold text-graphite/40 dark:text-zinc-500 uppercase tracking-widest mb-3 px-1 mt-6">Zdjęcie wizerunkowe</label>
                             <label className="relative cursor-pointer group flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-beige-dark/40 dark:border-zinc-700 rounded-2xl hover:border-sage/50 dark:hover:border-emerald-500/50 bg-beige-light/10 dark:bg-black/10 transition-all overflow-hidden">
-                                <input type="file" accept="image/*" className="hidden" onChange={handleImageChange}/>
+                                <input type="file" accept="image/*,.heic,.heif" className="hidden" onChange={handleImageChange} disabled={isPreparingImage}/>
+                                {isPreparingImage && (
+                                    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-white/70 dark:bg-black/60 text-graphite dark:text-zinc-200">
+                                        <span className="animate-spin w-6 h-6 border-2 border-graphite/20 border-t-graphite dark:border-zinc-500 dark:border-t-zinc-100 rounded-full" />
+                                        <span className="text-xs font-bold uppercase tracking-widest">Przygotowuję zdjęcie…</span>
+                                    </div>
+                                )}
                                 {previewUrl ? (
                                     <>
                                         <Image fill src={previewUrl} alt="Podgląd" className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-40 transition-opacity"/>
@@ -199,7 +205,7 @@ const  {
                     <div className="pt-8 border-t border-beige-dark/20 dark:border-zinc-800 mt-10">
                         <button
                             type="submit"
-                            disabled={isLoading}
+                            disabled={isLoading || isPreparingImage}
                             className="w-full px-8 py-4 bg-graphite dark:bg-zinc-100 text-white dark:text-graphite font-bold rounded-2xl shadow-[0_8px_20px_rgb(0,0,0,0.12)] hover:shadow-[0_8px_25px_rgb(0,0,0,0.2)] hover:-translate-y-0.5 active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center gap-3 text-sm tracking-wide"
                         >
                             {isLoading ? <span className="animate-spin w-5 h-5 border-2 border-white/30 border-t-white dark:border-graphite/30 dark:border-t-graphite rounded-full" /> : (isEditMode ? "Aktualizuj szablon w bazie" : "Zapisz do kolekcji projektów")}

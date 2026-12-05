@@ -7,7 +7,10 @@ const blobHostname = blobStoreId
 
 const contentSecurityPolicy = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    // 'wasm-unsafe-eval' (WebAssembly only, not JS eval) + worker-src blob: let the admin
+    // editors convert iPhone HEIC photos in the browser (heic-to/csp).
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com",
+    "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https://${blobHostname}`,
     "font-src 'self' data:",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { MENU_ITEMS } from "@/constants/adminLayout";
+import CreatorMenu from "./CreatorMenu";
 import { ThemeProvider } from "next-themes";
 import { ThemeToggle } from "@/app/admin/ThemeToggle";
 import { ConfirmProvider } from "@/context/ConfirmContext";
@@ -36,7 +37,7 @@ export default function DashboardClientLayout({ children }: { children: React.Re
                         dark:bg-[#262626] dark:border-zinc-600 transition-colors duration-300
                         transform ease-in-out md:relative md:translate-x-0
                         ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}
-                        flex flex-col
+                        flex h-dvh shrink-0 flex-col
                     `}>
                         <div className="h-16 flex items-center px-6 border-b border-beige-dark/20 dark:border-zinc-600">
                             <span className="text-sage font-serif text-xl tracking-wide dark:text-zinc-200">Menu</span>
@@ -44,6 +45,18 @@ export default function DashboardClientLayout({ children }: { children: React.Re
 
                         <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto relative">
                             {MENU_ITEMS.map((item) => {
+                                if (item.children) {
+                                    return (
+                                        <CreatorMenu
+                                            key={pathname}
+                                            label={item.name}
+                                            icon={item.icon}
+                                            links={item.children}
+                                            pathname={pathname}
+                                            onNavigate={() => setIsSidebarOpen(false)}
+                                        />
+                                    );
+                                }
                                 const isActive = pathname === item.href;
                                 return (
                                     <Link
@@ -96,6 +109,7 @@ export default function DashboardClientLayout({ children }: { children: React.Re
                                 <ThemeToggle />
 
                                 <button
+                                    aria-label="Otwórz menu panelu"
                                     onClick={() => setIsSidebarOpen(true)}
                                     className="p-2 text-graphite/70 hover:text-sage focus:outline-none md:hidden dark:text-gray-400 dark:hover:text-sage"
                                 >

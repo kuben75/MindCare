@@ -33,7 +33,7 @@ export default function LandingPageCreator({ templates, isLoading, actionLoading
                         Stwórz wyjątkową wizytówkę swojej strony
                     </p>
                     <h1 className="text-3xl font-serif text-graphite dark:text-zinc-100 tracking-tight mb-2">
-                        Wizytówka Strony
+                        Kreator Hero
                     </h1>
                     <p className="text-graphite/60 dark:text-zinc-400 text-sm font-medium leading-relaxed">
                         Twórz i testuj różne warianty pierwszej sekcji widocznej dla pacjentów (teksty, pozycje i

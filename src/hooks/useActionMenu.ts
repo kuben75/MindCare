@@ -18,11 +18,7 @@ export const useActionMenu = ({ reservationId, currentStatus }: IActionMenuProps
     const menuRef = useRef<HTMLDivElement>(null);
     const { toast, showToast, hideToast } = useToast();
     const confirm = useConfirm();
-    const [mounted, setMounted] = useState(false);
 
-    useEffect(() => {
-        setMounted(true);
-    }, []);
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
             if(menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -140,6 +136,6 @@ export const useActionMenu = ({ reservationId, currentStatus }: IActionMenuProps
         isOpen, isLoading, menuRef, openDirection, toggleMenuDirection,
         updateStatus, resendEmail, isEditModalOpen, handleEditClick, editForm,
         setEditForm, handleSaveNewDate, isSavingDate, setIsEditModalOpen,
-        toast, hideToast, mounted
+        toast, hideToast
     };
 };

@@ -1,8 +1,18 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { BlockedTime } from "@prisma/client";
 import { useToast } from "@/hooks/useToast";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useRouter } from "next/navigation";
+
+async function fetchBlockedTimes(signal?: AbortSignal): Promise<BlockedTime[]> {
+    try {
+        const res = await fetch("/api/admin/blocked-time", { signal });
+        const data = await res.json();
+        return res.ok && Array.isArray(data) ? data : [];
+    } catch {
+        return [];
+    }
+}
 
 export const useBlockedTimeManager = () => {
     const [blockedTimes, setBlockedTimes] = useState<BlockedTime[]>([]);
@@ -18,26 +28,15 @@ export const useBlockedTimeManager = () => {
     const confirm = useConfirm();
     const router = useRouter();
 
-    const fetchBlockedTimes = useCallback(async () => {
-        setIsLoading(true);
-        try {
-            const res = await fetch("/api/admin/blocked-time");
-            const data = await res.json();
-            if (res.ok && Array.isArray(data)) {
-                setBlockedTimes(data);
-            } else {
-                setBlockedTimes([]);
-            }
-        } catch  {
-            setBlockedTimes([]);
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
-
     useEffect(() => {
-        fetchBlockedTimes();
-    }, [fetchBlockedTimes]);
+        const controller = new AbortController();
+        fetchBlockedTimes(controller.signal).then(times => {
+            if (controller.signal.aborted) return;
+            setBlockedTimes(times);
+            setIsLoading(false);
+        });
+        return () => controller.abort();
+    }, []);
 
     const handleAddBlock = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -52,7 +51,9 @@ export const useBlockedTimeManager = () => {
                 setDate("");
                 setReason("");
                 showToast("Termin został skutecznie zablokowany.", "success");
-                await fetchBlockedTimes();
+                setIsLoading(true);
+                setBlockedTimes(await fetchBlockedTimes());
+                setIsLoading(false);
                 router.refresh();
             } else {
                 const errorData = await res.json();

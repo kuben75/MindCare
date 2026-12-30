@@ -23,7 +23,7 @@ export default function ReservationActionMenu({ reservationId, currentStatus }: 
         setEditForm,
         handleSaveNewDate,
         isSavingDate,
-        setIsEditModalOpen, toast, hideToast, mounted
+        setIsEditModalOpen, toast, hideToast
     } = useActionMenu({ reservationId, currentStatus });
 
     if (currentStatus === 'CANCELLED' || currentStatus === 'COMPLETED') {
@@ -120,7 +120,7 @@ export default function ReservationActionMenu({ reservationId, currentStatus }: 
                 </AnimatePresence>
             </div>
 
-            {mounted && createPortal(
+            {typeof document !== "undefined" && createPortal(
                 <AnimatePresence>
                     {isEditModalOpen && (
                         <motion.div

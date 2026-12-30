@@ -1,13 +1,13 @@
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import {IWaitlistFormData} from "@/types/waitlist";
 
 export const useWaitlistForm = ({services}: IWaitlistFormData) => {
 
-    const [formData, setFormData] = useState( {
+    const [draft, setFormData] = useState({
         patientName: "",
         email: "",
         phone: "",
-        serviceId: services[0]?.id || "",
+        serviceId: "",
         notes: ""
     });
 
@@ -16,11 +16,12 @@ export const useWaitlistForm = ({services}: IWaitlistFormData) => {
     const [turnstileToken, setTurnstileToken] = useState("");
     const [turnstileKey, setTurnstileKey] = useState(0);
 
-    useEffect(() => {
-        if(services.length > 0 && !formData.serviceId) {
-            setFormData(prev => ({...prev, serviceId: services[0].id}));
-        }
-    }, [services, formData.serviceId]);
+    const formData = {
+        ...draft,
+        serviceId: services.some(service => service.id === draft.serviceId)
+            ? draft.serviceId
+            : services[0]?.id ?? "",
+    };
 
     const handleSubmit = async (e: React.SyntheticEvent) => {
         e.preventDefault();

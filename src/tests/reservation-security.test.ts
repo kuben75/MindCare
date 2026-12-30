@@ -22,6 +22,7 @@ vi.mock("@/utils/email-sender", () => ({
 vi.mock("@/infrastructure/prisma", () => ({
     default: {
         service: { findUnique: vi.fn() },
+        reservation: { count: vi.fn(), create: vi.fn() },
         clinicSettings: { findFirst: vi.fn() },
         systemLog: { create: vi.fn() },
         $transaction: vi.fn(),
@@ -47,7 +48,7 @@ describe("Public Reservations Security", () => {
             duration: 50,
             price: 200,
             isActive: true,
-        } as any);
+        });
     });
 
     it("zwraca 429 po przekroczeniu limitu zapytań z jednego IP", async () => {
@@ -66,15 +67,8 @@ describe("Public Reservations Security", () => {
 
     it("zwraca 409, gdy termin jest poza grafikiem, zablokowany lub zajęty", async () => {
         vi.mocked(checkSlot).mockResolvedValue({ ok: false, reason: "OUTSIDE_HOURS" });
-        vi.mocked(prisma.$transaction).mockImplementation(async (fn: any) => {
-            const tx = {
-                reservation: {
-                    count: vi.fn().mockResolvedValue(0),
-                    create: vi.fn(),
-                },
-            };
-            return fn(tx);
-        });
+        vi.mocked(prisma.reservation.count).mockResolvedValue(0);
+        vi.mocked(prisma.$transaction).mockImplementation(async fn => fn(prisma));
 
         const req = new Request("http://localhost/api/reservations", {
             method: "POST",

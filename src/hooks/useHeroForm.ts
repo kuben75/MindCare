@@ -10,15 +10,16 @@ export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
     const router = useRouter();
     const [error, setError] = useState("");
 
-    const [title, setTitle] = useState(initialData?.title || "Prawdziwa zmiana\nzaczyna się od\n*zrozumienia*");
-    const [subtitle, setSubtitle] = useState(initialData?.subtitle || "...nie od oceniania, ale od uważnego przyjrzenia się temu, co dzieje się tu i teraz.");
-    const [layout, setLayout] = useState<THeroLayout>(initialData?.layout || "TEXT_LEFT");
-    const [imageStyle, setImageStyle] = useState<TImageStyle>(initialData?.imageStyle || "HORIZONTAL");
+    const [title, setTitle] = useState(initialData?.title ?? "Prawdziwa zmiana\nzaczyna się od\n*zrozumienia*");
+    const [subtitle, setSubtitle] = useState(initialData?.subtitle ?? "...nie od oceniania, ale od uważnego przyjrzenia się temu, co dzieje się tu i teraz.");
+    const [layout, setLayout] = useState<THeroLayout>(initialData?.layout ?? "TEXT_LEFT");
+    const [imageStyle, setImageStyle] = useState<TImageStyle>(initialData?.imageStyle ?? "HORIZONTAL");
     const [imageFile, setImageFile] = useState<File | null>(null);
+    const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(initialData?.imageUrl || null);
     const [previewUrl, setPreviewUrl] = useState<string>(initialData?.imageUrl || "/photo-horizontal.jpg");
     const [showPrimaryButton, setShowPrimaryButton] = useState<boolean>(initialData?.showPrimaryButton ?? true);
-    const [primaryButtonText, setPrimaryButtonText] = useState(initialData?.primaryButtonText || "Poznaj moje podejście");
-    const [primaryButtonLink, setPrimaryButtonLink] = useState(initialData?.primaryButtonLink || "/#o-mnie");
+    const [primaryButtonText, setPrimaryButtonText] = useState(initialData?.primaryButtonText ?? "Poznaj moje podejście");
+    const [primaryButtonLink, setPrimaryButtonLink] = useState(initialData?.primaryButtonLink ?? "/#o-mnie");
     const [showZnanyLekarz, setShowZnanyLekarz] = useState<boolean>(initialData?.showZnanyLekarz ?? true);
 
     const [isLoading, setIsLoading] = useState(false);
@@ -58,11 +59,14 @@ export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
         setIsLoading(true);
 
         try {
-            let finalImageUrl = initialData?.imageUrl || "/photo-horizontal.jpg";
+            let finalImageUrl = uploadedImageUrl || "/photo-horizontal.jpg";
 
             if (imageFile) {
                 // Downscaled in the browser first — large phone photos used to fail with HTTP 413.
                 finalImageUrl = await uploadImage(imageFile);
+                setUploadedImageUrl(finalImageUrl);
+                setPreviewUrl(finalImageUrl);
+                setImageFile(null);
             }
 
             await saveTemplate("hero", {

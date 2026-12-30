@@ -50,29 +50,30 @@ export const HeroPreview = ({
     };
 
     return (
-        <section className="relative w-full pt-28 pb-16 md:pt-40 bg-beige-light overflow-hidden">
+        <section className="@container relative w-full pt-28 pb-16 md:pt-40 md:pb-24 bg-beige-light overflow-hidden">
             <div className="absolute top-20 left-10 w-72 h-72 bg-sage/10 rounded-full blur-3xl -z-10"></div>
 
             <div
-                className={`max-w-7xl mx-auto px-4 sm:px-6 md:px-8 flex flex-col items-center relative z-10 gap-6 lg:gap-0 ${
-                    layout === "TEXT_LEFT" ? "lg:flex-row-reverse" : "lg:flex-row"
+                className={`max-w-7xl mx-auto px-4 sm:px-6 md:px-8 flex flex-col items-center relative z-10 gap-6 @4xl:gap-0 ${
+                    layout === "TEXT_LEFT" ? "@4xl:flex-row-reverse" : "@4xl:flex-row"
                 }`}
             >
                 <div
-                    className={`w-full lg:w-[55%] relative rounded-2xl overflow-hidden shadow-lg border-4 sm:border-[6px] border-beige-dark/30 bg-beige-dark z-10 ${getAspectRatioClass()}`}
+                    className={`w-full @4xl:w-[55%] relative rounded-2xl overflow-hidden shadow-lg border-4 sm:border-[6px] border-beige-dark/30 bg-beige-dark z-10 ${getAspectRatioClass()}`}
                 >
                     <Image
                         src={imageUrl || "/photo-horizontal.jpg"}
                         alt="Paulina Kawka-Mirek"
                         fill
+                        unoptimized={Boolean(imageUrl?.startsWith("blob:"))}
                         className="object-cover object-center"
                         priority
                     />
                 </div>
 
                 <div
-                    className={`w-full lg:w-[50%] bg-beige-light lg:bg-beige-light/95 lg:backdrop-blur-md p-6 sm:p-8 lg:p-12 rounded-2xl lg:shadow-xl relative z-20 border border-beige-dark/30 lg:border-beige-dark/50 ${
-                        layout === "TEXT_LEFT" ? "lg:-mr-16" : "lg:-ml-16"
+                    className={`w-full @4xl:w-[50%] bg-beige-light @4xl:bg-beige-light/95 @4xl:backdrop-blur-md p-6 sm:p-8 @4xl:p-12 rounded-2xl @4xl:shadow-xl relative z-20 border border-beige-dark/30 @4xl:border-beige-dark/50 ${
+                        layout === "TEXT_LEFT" ? "@4xl:-mr-16" : "@4xl:-ml-16"
                     }`}
                 >
                     <h1

@@ -7,7 +7,15 @@ import { CreatorEditor, CreatorSaveButton, editorFormClass, editorInputClass } f
 import { VisualChoices } from "@/app/admin/dashboard/landing/VisualChoices";
 import { useRef } from "react";
 
-export default function HeroForm({ initialData, isActive }: { initialData?: THeroProps; isActive?: boolean }) {
+export default function HeroForm({
+    initialData,
+    isActive,
+    hasTemplates = false,
+}: {
+    initialData?: THeroProps;
+    isActive?: boolean;
+    hasTemplates?: boolean;
+}) {
     const titleField = useRef<HTMLTextAreaElement>(null);
     const {
         title, setTitle, subtitle, setSubtitle, layout, setLayout, imageStyle, setImageStyle,
@@ -17,7 +25,7 @@ export default function HeroForm({ initialData, isActive }: { initialData?: THer
     } = useHeroForm({ initialData });
 
     const notice = isActive ? "Zapis zmian zaktualizuje opublikowaną sekcję na stronie głównej."
-        : !isEditMode ? "Pierwszy zapisany szablon sekcji powitalnej zostanie opublikowany automatycznie." : undefined;
+        : !isEditMode && !hasTemplates ? "Pierwszy zapisany szablon sekcji powitalnej zostanie opublikowany automatycznie." : undefined;
 
     function highlightSelection() {
         const field = titleField.current;
@@ -57,7 +65,7 @@ export default function HeroForm({ initialData, isActive }: { initialData?: THer
                             <button type="button" onClick={highlightSelection} className="font-semibold underline underline-offset-4">Wyróżnij zaznaczony tekst</button>
                         </div>
                         <label className="block">Opis szczegółowy
-                            <textarea className={editorInputClass} rows={3} required maxLength={1000} value={subtitle}
+                            <textarea className={editorInputClass} rows={3} maxLength={1000} value={subtitle}
                                       onChange={event => setSubtitle(event.target.value)} />
                         </label>
                         <VisualChoices<THeroLayout> label="Położenie zdjęcia" value={layout} onChange={setLayout}
@@ -84,7 +92,7 @@ export default function HeroForm({ initialData, isActive }: { initialData?: THer
                         {showPrimaryButton && (
                             <div className="space-y-3">
                                 <label className="block">Etykieta przycisku
-                                    <input className={editorInputClass} value={primaryButtonText} maxLength={100}
+                                    <input className={editorInputClass} required value={primaryButtonText} maxLength={100}
                                            onChange={event => setPrimaryButtonText(event.target.value)} />
                                 </label>
                                 <label className="block">Adres przycisku

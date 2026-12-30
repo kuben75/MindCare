@@ -5,6 +5,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -122,6 +123,35 @@ model Post {
   updatedAt   DateTime @updatedAt
 
   @@index([isPublished, order])
+}
+
+enum AboutLayout {
+  TEXT_LEFT
+  TEXT_RIGHT
+  CENTERED
+  MINIMAL
+}
+
+model AboutTemplate {
+  id                 String      @id @default(cuid())
+  title              String
+  highlightedTitle   String
+  biographyHtml      String
+  quote              String
+  qualifications     String[]    @default([])
+  memberships        Json        @default("[]")
+  imageUrl           String?
+  imageAlt           String
+  layout             AboutLayout @default(TEXT_LEFT)
+  showImage          Boolean     @default(true)
+  showQuote          Boolean     @default(true)
+  showQualifications Boolean     @default(true)
+  showMemberships    Boolean     @default(true)
+  isActive           Boolean     @default(false)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@unique([isActive], where: { isActive: true })
 }
 
 model HeroTemplate {

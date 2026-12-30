@@ -87,7 +87,7 @@ export default function SupportForm({ initial, id, isActive }: {
             section="support-areas"
             title={id ? "Edytuj obszary wsparcia" : "Nowy szablon obszarów wsparcia"}
             notice={isActive ? "Zapis zmian zaktualizuje opublikowaną sekcję na stronie głównej." : undefined}
-            preview={<SupportTemplateSection content={content} />}
+            preview={<SupportTemplateSection content={content} isPreview />}
             form={
                 <form onSubmit={submit} className={editorFormClass}>
                     <fieldset disabled={saving} className="min-w-0 space-y-5">

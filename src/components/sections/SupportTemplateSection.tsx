@@ -19,21 +19,25 @@ const layouts: Record<SupportContent["layout"], string> = {
     ACCORDION: "",
 };
 
-const cardClass = "min-w-0 rounded-xl border border-sage/20 bg-white p-5 text-graphite shadow-sm dark:bg-zinc-800 dark:text-zinc-100";
+const cardClass = "min-w-0 rounded-xl border border-sage/20 bg-white p-5 text-graphite shadow-sm";
 
 function CardIcon({ icon }: { icon: SupportContent["items"][number]["icon"] }) {
     const glyph = supportIcons[icon].glyph;
     return glyph && <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-lg bg-sage/15 text-xl">{glyph}</span>;
 }
 
-export function SupportTemplateSection({ content, id }: { content: SupportContent; id?: string }) {
+export function SupportTemplateSection({ content, id, isPreview = false }: {
+    content: SupportContent;
+    id?: string;
+    isPreview?: boolean;
+}) {
     const visibleItems = content.items.filter(item => item.isVisible);
     return (
-        <section id={id} className="@container w-full bg-beige-light px-4 py-10 text-graphite dark:bg-zinc-900 dark:text-zinc-100 sm:px-7">
+        <section id={id} className="@container w-full bg-beige-light px-4 py-10 text-graphite sm:px-7">
             <div className="mx-auto max-w-6xl">
                 <header className="mb-6 space-y-3 break-words">
                     <h2 className="font-serif text-3xl">{content.title}</h2>
-                    {content.description && <p className="max-w-2xl whitespace-pre-wrap text-graphite/80 dark:text-zinc-300">{content.description}</p>}
+                    {content.description && <p className="max-w-2xl whitespace-pre-wrap text-graphite/80">{content.description}</p>}
                 </header>
                 {visibleItems.length > 0 && (
                     <ul className={`grid gap-4 ${layouts[content.layout]}`}>
@@ -44,7 +48,7 @@ export function SupportTemplateSection({ content, id }: { content: SupportConten
                                         <summary className="cursor-pointer break-words rounded focus-visible:ring-2 focus-visible:ring-sage">
                                             <span className="inline-flex max-w-full items-center gap-3 align-middle">
                                                 <CardIcon icon={item.icon} />
-                                                <span className="min-w-0 font-semibold">{item.title}</span>
+                                                <h3 className="min-w-0 text-base font-semibold">{item.title}</h3>
                                             </span>
                                         </summary>
                                         <CardDescription description={item.description} />
@@ -62,7 +66,7 @@ export function SupportTemplateSection({ content, id }: { content: SupportConten
                         ))}
                     </ul>
                 )}
-                {content.showReviews && <SupportReviews />}
+                {content.showReviews && <SupportReviews isPreview={isPreview} />}
             </div>
         </section>
     );
@@ -73,6 +77,7 @@ function CardDescription({ description }: { description: string }) {
     for (const line of description.split(/\r?\n/)) {
         const bullet = line.match(/^\s*-\s+(\S.*)$/);
         const list = Boolean(bullet);
+        if (!list && !line.trim()) continue;
         const previous = blocks.at(-1);
         const text = bullet?.[1] ?? line;
         if (previous?.list === list) previous.lines.push(text);
@@ -80,7 +85,7 @@ function CardDescription({ description }: { description: string }) {
     }
 
     return (
-        <div className="mt-2 space-y-2 break-words text-sm leading-relaxed text-graphite/80 dark:text-zinc-300">
+        <div className="mt-2 space-y-2 break-words text-sm leading-relaxed text-graphite/80">
             {blocks.map(({ list, lines }, index) => list
                 ? <ul key={index} className="list-disc space-y-1 pl-5">{lines.map((line, i) => <li key={i}>{line}</li>)}</ul>
                 : <p key={index} className="whitespace-pre-wrap">{lines.join("\n")}</p>)}

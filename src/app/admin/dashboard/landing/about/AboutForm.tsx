@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AboutTemplateSection } from "@/components/sections/AboutTemplateSection";
 import { uploadImage } from "@/lib/image-upload";
 import { aboutTemplateSchema, type AboutContent } from "@/schemas/about";
 import { saveTemplate } from "../template-requests";
+import { CreatorEditor, CreatorSaveButton, editorFormClass, editorInputClass as inputClass } from "../CreatorEditor";
 
 const emptyContent = aboutTemplateSchema.partial({ title: true, biographyHtml: true }).parse({});
-const inputClass = "block w-full rounded-lg border border-sage/50 bg-white p-2 dark:bg-zinc-900";
 const layouts: Record<AboutContent["layout"], string> = {
     TEXT_LEFT: "Tekst po lewej",
     TEXT_RIGHT: "Tekst po prawej",
@@ -91,13 +90,14 @@ export default function AboutForm({ initial, id, isActive }: {
     }
 
     return (
-        <div className="mx-auto max-w-[90rem] space-y-5">
-            <Link href="/admin/dashboard/landing/about" className="text-sm underline underline-offset-4">Wróć do szablonów</Link>
-            <h1 className="font-serif text-3xl">{id ? "Edytuj szablon „O mnie”" : "Nowy szablon „O mnie”"}</h1>
-            {isActive && <p className="text-sm">Zapis zmian zaktualizuje opublikowaną sekcję na stronie głównej.</p>}
-            <a href="#about-preview" className="inline-block text-sm underline underline-offset-4 xl:hidden">Przejdź do podglądu</a>
-            <div className="grid items-start gap-6 xl:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)]">
-                <form onSubmit={submit} className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-800 sm:p-5">
+        <CreatorEditor
+            section="about"
+            title={id ? "Edytuj szablon „O mnie”" : "Nowy szablon „O mnie”"}
+            notice={isActive ? "Zapis zmian zaktualizuje opublikowaną sekcję na stronie głównej." : undefined}
+            preview={<AboutTemplateSection content={{ ...content, imageUrl: previewUrl ?? content.imageUrl,
+                qualifications: content.qualifications.filter(label => label.trim()) }} />}
+            form={
+                <form onSubmit={submit} className={editorFormClass}>
                     <fieldset disabled={saving} className="min-w-0 space-y-5">
                         <label className="block">Nagłówek
                             <input className={inputClass} required maxLength={300} value={content.title}
@@ -188,17 +188,10 @@ export default function AboutForm({ initial, id, isActive }: {
                             ))}
                         </fieldset>
                         {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
-                        <button className="rounded-xl bg-graphite px-4 py-3 text-sm font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-graphite">
-                            {saving ? "Zapisywanie…" : id ? "Zapisz zmiany" : "Zapisz szkic"}
-                        </button>
+                        <CreatorSaveButton saving={saving}>{id ? "Zapisz zmiany" : "Zapisz szkic"}</CreatorSaveButton>
                     </fieldset>
                 </form>
-                <aside id="about-preview" aria-label="Podgląd na żywo" className="min-w-0 overflow-hidden rounded-2xl border border-sage/30 xl:sticky xl:top-0 xl:max-h-[calc(100dvh-8rem)] xl:overflow-y-auto">
-                    <p className="bg-beige-light px-4 py-2 text-sm font-medium dark:bg-zinc-800">Podgląd na żywo</p>
-                    <AboutTemplateSection content={{ ...content, imageUrl: previewUrl ?? content.imageUrl,
-                        qualifications: content.qualifications.filter(label => label.trim()) }} />
-                </aside>
-            </div>
-        </div>
+            }
+        />
     );
 }

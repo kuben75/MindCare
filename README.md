@@ -47,6 +47,12 @@ This platform was not built just as a technical showcase; it was engineered to s
 * **Automated CRON Jobs:** Sweeps and releases unpaid pending reservations after 30 minutes, dispatches 24-hour appointment reminders, and generates daily morning briefings.
 * **Full CMS & Financials:** Built-in blog engine, dynamic landing page builder, financial overviews, and detailed system logs.
 
+### Homepage section creators
+
+Open **Kreator sekcji** in the admin sidebar to manage **Hero**, **O mnie**, and **Obszary wsparcia**. Each editor has a live preview and a list of saved templates. Use **Opublikuj** to activate a template. Editing an active template updates the public homepage on save.
+
+The first Hero template is published automatically. New About and Support templates are saved as drafts and can be published from their lists. When a section has no published template, the homepage displays its default content. The Support section uses the ZnanyLekarz profile URL from clinic settings.
+
 ## Architecture & Engineering Highlights
 
 * **Timezone Normalization:** The database operates strictly in UTC, while the dashboard and public booking engine safely normalize all interactions to `Europe/Warsaw`, preventing timezone drift regardless of the administrator's physical location.

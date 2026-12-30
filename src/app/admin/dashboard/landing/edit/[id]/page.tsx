@@ -17,6 +17,7 @@ export default async function EditLandingTemplatePage({params}: {params: Promise
 
     return (
         <HeroForm
+            isActive={template.isActive}
             initialData={{
                 id: template.id,
                 title: template.title,

@@ -1,13 +1,14 @@
 import { ImageUploadError, prepareImageForUpload, uploadImage } from "@/lib/image-upload";
 import {useRouter} from "next/navigation";
-import {useToast} from "@/hooks/useToast";
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import {THeroLayout, THeroProps, TImageStyle} from "@/types/hero";
+import { saveTemplate } from "@/app/admin/dashboard/landing/template-requests";
+import { creatorSections } from "@/app/admin/dashboard/landing/creator-sections";
 
 
 export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
     const router = useRouter();
-    const { toast, showToast, hideToast } = useToast();
+    const [error, setError] = useState("");
 
     const [title, setTitle] = useState(initialData?.title || "Prawdziwa zmiana\nzaczyna się od\n*zrozumienia*");
     const [subtitle, setSubtitle] = useState(initialData?.subtitle || "...nie od oceniania, ale od uważnego przyjrzenia się temu, co dzieje się tu i teraz.");
@@ -24,26 +25,27 @@ export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
     const isEditMode = !!initialData?.id;
 
     const [isPreparingImage, setIsPreparingImage] = useState(false);
+    useEffect(() => () => {
+        if (previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
+    }, [previewUrl]);
 
     const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const input = e.target;
         const file = input.files?.[0];
         // Reset so picking the same file again (e.g. after an error) still fires onChange.
         input.value = "";
-        if (!file) return;
+        if (!file || isPreparingImage || isLoading) return;
 
         // Prepare right away (HEIC conversion, downscaling) so problems show up on selection,
         // with a readable message, instead of failing silently on save.
         setIsPreparingImage(true);
+        setError("");
         try {
             const prepared = await prepareImageForUpload(file);
             setImageFile(prepared);
-            setPreviewUrl((old) => {
-                if (old.startsWith("blob:")) URL.revokeObjectURL(old);
-                return URL.createObjectURL(prepared);
-            });
+            setPreviewUrl(URL.createObjectURL(prepared));
         } catch (error) {
-            showToast(error instanceof ImageUploadError ? error.message : "Nie udało się przygotować zdjęcia. Spróbuj inny plik.", "error");
+            setError(error instanceof ImageUploadError ? error.message : "Nie udało się przygotować zdjęcia. Wybierz inny plik.");
         } finally {
             setIsPreparingImage(false);
         }
@@ -51,10 +53,8 @@ export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (isPreparingImage) {
-            showToast("Poczekaj, zdjęcie jest jeszcze przygotowywane.", "error");
-            return;
-        }
+        if (isPreparingImage || isLoading) return;
+        setError("");
         setIsLoading(true);
 
         try {
@@ -65,31 +65,14 @@ export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
                 finalImageUrl = await uploadImage(imageFile);
             }
 
-            const endpoint = isEditMode ? `/api/admin/hero/${initialData.id}` : "/api/admin/hero";
-            const method = isEditMode ? "PUT" : "POST";
-
-            const response = await fetch(endpoint, {
-                method: method,
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    title, subtitle, imageUrl: finalImageUrl, layout, imageStyle,
-                    showPrimaryButton, primaryButtonText, primaryButtonLink, showZnanyLekarz
-                })
-            });
-
-            if (response.ok) {
-                showToast("Szablon został zapisany pomyślnie!", "success");
-                setTimeout(() => {
-                    router.push("/admin/dashboard/landing");
-                    router.refresh();
-                }, 1000);
-            } else {
-                const data = await response.json().catch(() => null);
-                showToast(data?.error || "Błąd podczas zapisywania szablonu do bazy.", "error");
-            }
+            await saveTemplate("hero", {
+                title, subtitle, imageUrl: finalImageUrl, layout, imageStyle,
+                showPrimaryButton, primaryButtonText, primaryButtonLink, showZnanyLekarz,
+            }, initialData?.id);
+            router.push(creatorSections.hero.path);
+            router.refresh();
         } catch (error) {
-            showToast(error instanceof ImageUploadError ? error.message : "Wystąpił błąd wgrywania zdjęcia lub zapisu.", "error");
-        } finally {
+            setError(error instanceof Error ? error.message : "Nie udało się zapisać szablonu.");
             setIsLoading(false);
         }
     };
@@ -105,6 +88,6 @@ export const useHeroForm = ({ initialData }: { initialData?: THeroProps }) => {
         primaryButtonLink, setPrimaryButtonLink,
         showZnanyLekarz, setShowZnanyLekarz,
         isLoading,
-        handleSubmit, toast, hideToast, isEditMode
+        handleSubmit, error, isEditMode
     }
 }

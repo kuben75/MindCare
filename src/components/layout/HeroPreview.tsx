@@ -89,6 +89,9 @@ export const HeroPreview = ({
                         {showPrimaryButton && (
                             <Link
                                 href={primaryButtonLink}
+                                tabIndex={isPreview ? -1 : undefined}
+                                aria-disabled={isPreview || undefined}
+                                onClick={isPreview ? event => event.preventDefault() : undefined}
                                 className={`group relative inline-flex items-center gap-3 sm:gap-4 text-graphite font-medium text-base sm:text-lg tracking-wide hover:text-sage transition-colors duration-300 w-fit max-w-full ${
                                     isPreview ? "pointer-events-none" : ""
                                 }`}
@@ -109,6 +112,9 @@ export const HeroPreview = ({
                         {showZnanyLekarz && (
                             <a
                                 href={settings?.znanyLekarzUrl || "https://www.znanylekarz.pl/paulina-kawka-mirek/psycholog/wronki"}
+                                tabIndex={isPreview ? -1 : undefined}
+                                aria-disabled={isPreview || undefined}
+                                onClick={isPreview ? event => event.preventDefault() : undefined}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className={`flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-graphite/70 hover:text-sage transition-colors w-fit max-w-full group mt-1 sm:mt-2 ${

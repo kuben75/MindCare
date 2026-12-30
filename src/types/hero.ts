@@ -14,13 +14,3 @@ export type THeroProps = {
     showZnanyLekarz?: boolean;
     isPreview?: boolean;
 }
-export type THeroTemplate = {
-    id: string;
-    title: string;
-    subtitle: string;
-    imageUrl: string;
-    layout: string;
-    imageStyle: string;
-    isActive: boolean;
-    createdAt: string;
-};

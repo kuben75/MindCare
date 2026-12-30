@@ -7,7 +7,7 @@ import {
 import { checkSlot } from "@/services/availability.service";
 import { canTransition } from "@/constants/reservations";
 import { scheduleSchema, serviceCreateSchema, settingsSchema } from "@/schemas/admin";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth-options";
 import { GET as remindersCron } from "@/app/api/cron/reminders/route";
 
 vi.mock("@/infrastructure/prisma", () => ({

@@ -1,22 +1,19 @@
-"use client";
+import prisma from "@/infrastructure/prisma";
+import { requireAdminPage } from "@/lib/requireAdmin";
+import { formatAdmin } from "@/lib/time";
+import { CreatorList } from "./CreatorList";
 
-import { useLandingPage } from "@/hooks/useLandingPage";
-import LandingPageCreator from "@/app/admin/dashboard/landing/LandingPageCreator";
+const imageShapes = { HORIZONTAL: "poziome", VERTICAL: "pionowe", SQUARE: "kwadratowe" };
 
-export default function LandingDashboardPage() {
+export default async function Page() {
+    await requireAdminPage();
+    const templates = await prisma.heroTemplate.findMany({ orderBy: { createdAt: "desc" } });
 
-    const { templates, isLoading, actionLoading, handleActivate, handleDelete, toast, hideToast } = useLandingPage();
-
-    return (
-        <LandingPageCreator
-            templates={templates}
-            isLoading={isLoading}
-            actionLoading={actionLoading}
-            handleActivate={handleActivate}
-            handleDelete={handleDelete}
-            toast={toast}
-            hideToast={hideToast}
-        />
-    )
-
+    return <CreatorList section="hero" templates={templates.map(template => ({
+        id: template.id,
+        title: template.title.replace(/<[^>]*>?/gm, "").replace(/\n/g, " "),
+        imageUrl: template.imageUrl || "/photo-horizontal.jpg",
+        isActive: template.isActive,
+        details: `Zdjęcie: ${template.layout === "TEXT_LEFT" ? "po prawej" : "po lewej"}, ${imageShapes[template.imageStyle]} · ${formatAdmin(template.createdAt, { dateStyle: "short" })}`,
+    }))} />;
 }

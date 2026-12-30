@@ -1,18 +1,17 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supportIcons, SupportTemplateSection } from "@/components/sections/SupportTemplateSection";
 import { supportTemplateSchema, type SupportContent } from "@/schemas/support-areas";
 import { saveTemplate } from "../template-requests";
+import { CreatorEditor, CreatorSaveButton, editorFormClass, editorInputClass as inputClass } from "../CreatorEditor";
 
 type Card = SupportContent["items"][number];
 type EditorCard = { key: number; value: Card };
 type SectionFields = Omit<SupportContent, "items">;
 
 const path = "/admin/dashboard/landing/support-areas";
-const inputClass = "block w-full rounded-lg border border-sage/50 bg-white p-2 dark:bg-zinc-900";
 const layouts: Record<SupportContent["layout"], string> = {
     CLASSIC: "Klasyczny",
     GRID: "Siatka",
@@ -89,14 +88,13 @@ export default function SupportForm({ initial, id, isActive }: {
     }
 
     return (
-        <div className="mx-auto max-w-[90rem] space-y-5">
-            <Link href={path} className="text-sm underline underline-offset-4">Wróć do szablonów</Link>
-            <h1 className="font-serif text-3xl">{id ? "Edytuj obszary wsparcia" : "Nowy szablon obszarów wsparcia"}</h1>
-            {isActive && <p className="text-sm">Zapis zmian zaktualizuje opublikowaną sekcję na stronie głównej.</p>}
-            <a href="#support-preview" className="inline-block text-sm underline underline-offset-4 xl:hidden">Przejdź do podglądu</a>
-
-            <div className="grid items-start gap-6 xl:grid-cols-[minmax(19rem,24rem)_minmax(0,1fr)]">
-                <form onSubmit={submit} className="min-w-0 rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-800 sm:p-5">
+        <CreatorEditor
+            section="support-areas"
+            title={id ? "Edytuj obszary wsparcia" : "Nowy szablon obszarów wsparcia"}
+            notice={isActive ? "Zapis zmian zaktualizuje opublikowaną sekcję na stronie głównej." : undefined}
+            preview={<SupportTemplateSection content={content} />}
+            form={
+                <form onSubmit={submit} className={editorFormClass}>
                     <fieldset disabled={saving} className="min-w-0 space-y-5">
                         <label className="block">Nagłówek sekcji
                             <input className={inputClass} value={fields.title} required maxLength={300}
@@ -159,18 +157,10 @@ export default function SupportForm({ initial, id, isActive }: {
                             </button>
                         </fieldset>
                         {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
-                        <button className="rounded-xl bg-graphite px-4 py-3 text-sm font-medium text-white disabled:opacity-60 dark:bg-zinc-100 dark:text-graphite">
-                            {saving ? "Zapisywanie…" : id ? "Zapisz zmiany" : "Zapisz szkic"}
-                        </button>
+                        <CreatorSaveButton saving={saving}>{id ? "Zapisz zmiany" : "Zapisz szkic"}</CreatorSaveButton>
                     </fieldset>
                 </form>
-
-                <aside id="support-preview" aria-label="Podgląd na żywo"
-                       className="min-w-0 overflow-hidden rounded-2xl border border-sage/30 xl:sticky xl:top-0 xl:max-h-[calc(100dvh-8rem)] xl:overflow-y-auto">
-                    <h2 className="bg-white px-4 py-2 text-sm font-medium dark:bg-zinc-800">Podgląd na żywo</h2>
-                    <SupportTemplateSection content={content} />
-                </aside>
-            </div>
-        </div>
+            }
+        />
     );
 }

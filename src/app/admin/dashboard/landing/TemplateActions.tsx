@@ -4,11 +4,14 @@ import { useContext, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ConfirmContext } from "@/context/ConfirmContext";
-import { changeAboutTemplate } from "./requests";
+import { changeTemplate } from "./template-requests";
 
 type Template = { id: string; title: string; isActive: boolean };
 
-export default function AboutTemplateActions({ templates }: { templates: Template[] }) {
+export default function TemplateActions({ templates, section }: {
+    templates: Template[];
+    section: "about" | "support-areas";
+}) {
     const router = useRouter();
     const confirm = useContext(ConfirmContext);
     const [pending, startTransition] = useTransition();
@@ -24,7 +27,7 @@ export default function AboutTemplateActions({ templates }: { templates: Templat
 
             setMessage(null);
             try {
-                await changeAboutTemplate(template.id, action);
+                await changeTemplate(section, template.id, action);
                 setMessage({ text: activate ? "Szablon został opublikowany." : "Szablon został usunięty.", error: false });
                 router.refresh();
             } catch (error) {
@@ -44,7 +47,7 @@ export default function AboutTemplateActions({ templates }: { templates: Templat
                             <p className="text-sm text-graphite/70 dark:text-zinc-300">{template.isActive ? "Opublikowany" : "Nieopublikowany"}</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-4 text-sm">
-                            <Link className="underline underline-offset-4" href={`/admin/dashboard/landing/about/edit/${template.id}`}>Edytuj</Link>
+                            <Link className="underline underline-offset-4" href={`/admin/dashboard/landing/${section}/edit/${template.id}`}>Edytuj</Link>
                             {!template.isActive && (
                                 <>
                                     <button type="button" className="underline underline-offset-4 disabled:opacity-50" disabled={pending}

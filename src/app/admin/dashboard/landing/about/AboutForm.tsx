@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { AboutTemplateSection } from "@/components/sections/AboutTemplateSection";
 import { uploadImage } from "@/lib/image-upload";
 import { aboutTemplateSchema, type AboutContent } from "@/schemas/about";
-import { saveAboutTemplate } from "./requests";
+import { saveTemplate } from "../template-requests";
 
 const emptyContent = aboutTemplateSchema.partial({ title: true, biographyHtml: true }).parse({});
 const inputClass = "block w-full rounded-lg border border-sage/50 bg-white p-2 dark:bg-zinc-900";
@@ -81,7 +81,7 @@ export default function AboutForm({ initial, id, isActive }: {
                 update("imageUrl", imageUrl);
                 chooseFile(null);
             }
-            await saveAboutTemplate({ ...result.data, imageUrl }, id);
+            await saveTemplate("about", { ...result.data, imageUrl }, id);
             router.push("/admin/dashboard/landing/about");
             router.refresh();
         } catch (error) {

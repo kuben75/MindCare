@@ -3,6 +3,8 @@ import {About} from "@/components/sections/About";
 import {AboutTemplateSection} from "@/components/sections/AboutTemplateSection";
 import {aboutContentFromRecord} from "@/lib/about-content";
 import {Specializations} from "@/components/sections/Specializations";
+import {SupportTemplateSection} from "@/components/sections/SupportTemplateSection";
+import {supportContentFromRecord} from "@/lib/support-content";
 import {Calendar} from "@/components/sections/Calendar";
 import {Contact} from "@/components/sections/Contact";
 import prisma from "@/infrastructure/prisma";
@@ -12,9 +14,13 @@ import {Pricing} from "@/components/sections/Pricing";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-    const [activeHero, activeAbout] = await Promise.all([
+    const [activeHero, activeAbout, activeSupport] = await Promise.all([
         prisma.heroTemplate.findFirst({ where: { isActive: true } }),
         prisma.aboutTemplate.findFirst({ where: { isActive: true } }),
+        prisma.supportTemplate.findFirst({
+            where: { isActive: true },
+            include: { items: { orderBy: { position: "asc" } } },
+        }),
     ]);
     const about = activeAbout && aboutContentFromRecord(activeAbout);
 
@@ -26,7 +32,9 @@ export default async function Home() {
                 <Hero />
                 )}
             {about ? <AboutTemplateSection content={about} id="o-mnie" /> : <About />}
-            <Specializations />
+            {activeSupport ? (
+                <SupportTemplateSection content={supportContentFromRecord(activeSupport)} id="specjalizacja" />
+            ) : <Specializations />}
             <Pricing />
             <Calendar />
             <Contact />

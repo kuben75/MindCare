@@ -16,8 +16,9 @@ export const supportTemplateSchema = z.strictObject({
 });
 
 export type SupportTemplateInput = z.input<typeof supportTemplateSchema>;
+export type SupportContent = z.output<typeof supportTemplateSchema>;
 export type SupportItem = z.output<typeof supportItemSchema> & { id: string; position: number };
-export type SupportTemplate = Omit<z.output<typeof supportTemplateSchema>, "items"> & {
+export type SupportTemplate = Omit<SupportContent, "items"> & {
     id: string;
     isActive: boolean;
     createdAt: string;

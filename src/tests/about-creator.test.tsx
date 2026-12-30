@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AboutForm from "@/app/admin/dashboard/landing/about/AboutForm";
-import AboutTemplateActions from "@/app/admin/dashboard/landing/about/AboutTemplateActions";
+import TemplateActions from "@/app/admin/dashboard/landing/TemplateActions";
 import { AboutTemplateSection } from "@/components/sections/AboutTemplateSection";
 import { ConfirmContext } from "@/context/ConfirmContext";
 import { aboutTemplateSchema } from "@/schemas/about";
@@ -75,7 +75,7 @@ describe("Kreator sekcji O mnie", () => {
         const confirm = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
         render(
             <ConfirmContext.Provider value={confirm}>
-                <AboutTemplateActions templates={[{ id: "template", title: "Poznaj mnie", isActive: false }]} />
+                <TemplateActions section="about" templates={[{ id: "template", title: "Poznaj mnie", isActive: false }]} />
             </ConfirmContext.Provider>,
         );
         const publish = screen.getByRole("button", { name: "Opublikuj" });

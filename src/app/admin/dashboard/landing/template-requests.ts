@@ -1,6 +1,4 @@
-import type { AboutContent } from "@/schemas/about";
-
-const api = "/api/admin/about";
+type Section = "about" | "support-areas";
 
 async function send(path: string, init: RequestInit) {
     const response = await fetch(path, init);
@@ -10,12 +8,13 @@ async function send(path: string, init: RequestInit) {
     }
 }
 
-export function changeAboutTemplate(id: string, action: "activate" | "delete") {
-    const path = `${api}/${encodeURIComponent(id)}`;
+export function changeTemplate(section: Section, id: string, action: "activate" | "delete") {
+    const path = `/api/admin/${section}/${encodeURIComponent(id)}`;
     return action === "activate" ? send(`${path}/activate`, { method: "PATCH" }) : send(path, { method: "DELETE" });
 }
 
-export function saveAboutTemplate(content: AboutContent, id?: string) {
+export function saveTemplate(section: Section, content: object, id?: string) {
+    const api = `/api/admin/${section}`;
     return send(id ? `${api}/${encodeURIComponent(id)}` : api, {
         method: id ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },

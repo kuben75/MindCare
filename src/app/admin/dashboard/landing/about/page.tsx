@@ -1,7 +1,7 @@
 import Link from "next/link";
 import prisma from "@/infrastructure/prisma";
 import { requireAdminPage } from "@/lib/requireAdmin";
-import AboutTemplateActions from "./AboutTemplateActions";
+import TemplateActions from "../TemplateActions";
 
 export default async function Page() {
     await requireAdminPage();
@@ -22,7 +22,7 @@ export default async function Page() {
             {templates.every(template => !template.isActive) && (
                 <p className="text-sm text-graphite/80 dark:text-zinc-300">Strona główna wyświetla domyślną sekcję „O mnie”.</p>
             )}
-            {templates.length > 0 && <AboutTemplateActions templates={templates} />}
+            {templates.length > 0 && <TemplateActions templates={templates} section="about" />}
         </div>
     );
 }

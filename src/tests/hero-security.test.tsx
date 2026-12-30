@@ -51,4 +51,16 @@ describe("heroTemplateSchema", () => {
     it("rejects unknown layout values", () => {
         expect(heroTemplateSchema.safeParse({ ...valid, layout: "EVIL" }).success).toBe(false);
     });
+
+    it("rejects external non-Blob image URLs and accepts local / Vercel Blob URLs", () => {
+        expect(heroTemplateSchema.safeParse({ ...valid, imageUrl: "https://evil.example/photo.jpg" }).success).toBe(false);
+        expect(heroTemplateSchema.safeParse({ ...valid, imageUrl: "//evil.example/photo.jpg" }).success).toBe(false);
+        expect(heroTemplateSchema.safeParse({ ...valid, imageUrl: "/photo-horizontal.jpg" }).success).toBe(true);
+        expect(heroTemplateSchema.safeParse({ ...valid, imageUrl: "https://store.public.blob.vercel-storage.com/photo.webp" }).success).toBe(true);
+    });
+
+    it("rejects empty primaryButtonText when the primary button is visible", () => {
+        expect(heroTemplateSchema.safeParse({ ...valid, showPrimaryButton: true, primaryButtonText: "" }).success).toBe(false);
+        expect(heroTemplateSchema.safeParse({ ...valid, showPrimaryButton: false, primaryButtonText: "" }).success).toBe(true);
+    });
 });

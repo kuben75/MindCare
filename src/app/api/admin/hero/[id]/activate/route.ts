@@ -1,26 +1,19 @@
-
 import prisma from "@/infrastructure/prisma";
-import {NextResponse} from "next/server";
-import {requireAdmin} from "@/lib/requireAdmin"
+import { withAdmin, type TemplateContext } from "@/lib/admin-template-route";
 
-export async function PATCH(req: Request, {params}: {params: Promise<{id: string}>}) {
-    const admin = await requireAdmin();
-    if (!admin) {
-        return NextResponse.json({ error: "Brak autoryzacji" }, { status: 401 });
-    }
-    try {
-        const {id} = await params;
+export function PATCH(_req: Request, { params }: TemplateContext) {
+    return withAdmin(async () => {
+        const { id } = await params;
         await prisma.$transaction([
             prisma.heroTemplate.updateMany({
-                data: {isActive: false}
+                where: { isActive: true, id: { not: id } },
+                data: { isActive: false },
             }),
             prisma.heroTemplate.update({
-                where: {id},
-                data: {isActive: true}
-            })
+                where: { id },
+                data: { isActive: true },
+            }),
         ]);
-        return NextResponse.json({ message: "Szablon został pomyślnie aktywowany na stronie głównej." });
-    }catch {
-        return NextResponse.json({error: "Nie można aktywować szablonu"}, {status: 500});
-    }
+        return Response.json({ message: "Szablon został pomyślnie aktywowany na stronie głównej." });
+    });
 }

@@ -6,7 +6,7 @@ export function AboutTemplateSection({ content, id }: { content: AboutContent; i
     const split = image && (content.layout === "TEXT_LEFT" || content.layout === "TEXT_RIGHT");
 
     return (
-        <section id={id} className="bg-white px-5 py-12 text-graphite dark:bg-zinc-900 dark:text-zinc-100 @container sm:px-8">
+        <section id={id} className="bg-white px-5 py-12 text-graphite @container sm:px-8">
             <div className={`mx-auto grid max-w-6xl items-center gap-8 ${split ? "@2xl:grid-cols-2" : ""}`}>
                 {image && (
                     <Image
@@ -22,12 +22,12 @@ export function AboutTemplateSection({ content, id }: { content: AboutContent; i
                 <div className={`min-w-0 space-y-5 break-words ${split ? "" : "mx-auto w-full max-w-2xl"} ${content.layout === "CENTERED" ? "text-center" : ""}`}>
                     <h2 className="font-serif text-3xl leading-tight">
                         {content.title}
-                        {content.highlightedTitle && <em className="block text-graphite/75 dark:text-zinc-300">{content.highlightedTitle}</em>}
+                        {content.highlightedTitle && <em className="block text-graphite/75">{content.highlightedTitle}</em>}
                     </h2>
-                    <div className="prose prose-stone max-w-none whitespace-pre-line text-inherit dark:prose-invert"
+                    <div className="prose prose-stone max-w-none text-inherit"
                          dangerouslySetInnerHTML={{ __html: sanitizeAboutBiography(content.biographyHtml) }} />
                     {content.showQuote && content.quote && (
-                        <blockquote className="whitespace-pre-wrap rounded-xl border-l-4 border-sage bg-beige-light p-4 italic dark:bg-zinc-800">
+                        <blockquote className="whitespace-pre-wrap rounded-xl border-l-4 border-sage bg-beige-light p-4 italic">
                             {content.quote}
                         </blockquote>
                     )}

@@ -9,7 +9,11 @@ import { uploadImage } from "@/lib/image-upload";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
-vi.mock("@/lib/image-upload", () => ({ uploadImage: vi.fn() }));
+vi.mock("@/lib/image-upload", () => ({
+    ImageUploadError: class ImageUploadError extends Error {},
+    prepareImageForUpload: vi.fn(async (file: File) => file),
+    uploadImage: vi.fn(),
+}));
 
 const fetchRequest = vi.fn();
 const content = aboutTemplateSchema.parse({ title: "Poznaj mnie", biographyHtml: "<p>Biografia</p>" });
@@ -55,7 +59,7 @@ describe("Kreator sekcji O mnie", () => {
         render(<AboutForm id="template" initial={content} isActive />);
         const image = new File(["photo"], "photo.webp", { type: "image/webp" });
         fireEvent.change(screen.getByLabelText("Zdjęcie", { exact: true }), { target: { files: [image] } });
-        expect(screen.getByText("photo.webp")).toBeTruthy();
+        expect(await screen.findByText("photo.webp")).toBeTruthy();
         fireEvent.click(screen.getByText("Zapisz zmiany"));
         await waitFor(() => expect(router.refresh).toHaveBeenCalled());
         expect(uploadImage).toHaveBeenCalledWith(image);

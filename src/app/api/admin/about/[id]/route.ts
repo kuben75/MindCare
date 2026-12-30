@@ -1,5 +1,6 @@
 import prisma from "@/infrastructure/prisma";
-import { readTemplate, withAdmin, type TemplateContext } from "../helpers";
+import { readTemplate, withAdmin, type TemplateContext } from "@/lib/admin-template-route";
+import { aboutTemplateSchema } from "@/schemas/about";
 
 export function GET(_: Request, { params }: TemplateContext) {
     return withAdmin(async () => {
@@ -11,7 +12,7 @@ export function GET(_: Request, { params }: TemplateContext) {
 export function PUT(request: Request, { params }: TemplateContext) {
     return withAdmin(async () => {
         const { id } = await params;
-        const result = await readTemplate(request);
+        const result = await readTemplate(request, aboutTemplateSchema);
         if (!result.success) return Response.json({ error: result.error.issues[0].message }, { status: 400 });
 
         const template = await prisma.aboutTemplate.update({ where: { id }, data: result.data });

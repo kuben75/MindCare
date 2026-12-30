@@ -1,5 +1,5 @@
 import prisma from "@/infrastructure/prisma";
-import { withAdmin, type TemplateContext } from "../../helpers";
+import { withAdmin, type TemplateContext } from "@/lib/admin-template-route";
 
 export function PATCH(_: Request, { params }: TemplateContext) {
     return withAdmin(async () => {

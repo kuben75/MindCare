@@ -1,12 +1,12 @@
 import { Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/requireAdmin";
-import { aboutTemplateSchema } from "@/schemas/about";
+import type { ZodType } from "zod";
 
 export type TemplateContext = { params: Promise<{ id: string }> };
 
-export async function readTemplate(request: Request) {
+export async function readTemplate<T>(request: Request, schema: ZodType<T>) {
     const body = await request.json().catch(() => null);
-    return aboutTemplateSchema.safeParse(body);
+    return schema.safeParse(body);
 }
 
 export async function withAdmin(action: () => Promise<Response>) {

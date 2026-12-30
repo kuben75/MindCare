@@ -154,6 +154,51 @@ model AboutTemplate {
   @@unique([isActive], where: { isActive: true })
 }
 
+enum SupportLayout {
+  CLASSIC
+  GRID
+  LIST
+  ACCORDION
+}
+
+enum SupportIcon {
+  NONE
+  SHIELD
+  PUZZLE
+  DEVICE
+  HEART
+  BRAIN
+  PEOPLE
+  MESSAGE
+}
+
+model SupportTemplate {
+  id            String        @id @default(cuid())
+  title         String
+  description   String        @default("") @db.Text
+  layout        SupportLayout @default(CLASSIC)
+  showReviews   Boolean       @default(true)
+  isActive      Boolean       @default(false)
+  items         SupportItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([isActive], where: { isActive: true })
+}
+
+model SupportItem {
+  id          String          @id @default(cuid())
+  templateId  String
+  template    SupportTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  title       String
+  description String          @db.Text
+  icon        SupportIcon     @default(NONE)
+  isVisible   Boolean         @default(true)
+  position    Int
+
+  @@unique([templateId, position])
+}
+
 model HeroTemplate {
   id                String     @id @default(cuid())
   title             String

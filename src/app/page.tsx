@@ -1,5 +1,7 @@
 import { Hero } from "@/components/sections/Hero";
 import {About} from "@/components/sections/About";
+import {AboutTemplateSection} from "@/components/sections/AboutTemplateSection";
+import {aboutContentFromRecord} from "@/lib/about-content";
 import {Specializations} from "@/components/sections/Specializations";
 import {Calendar} from "@/components/sections/Calendar";
 import {Contact} from "@/components/sections/Contact";
@@ -10,9 +12,11 @@ import {Pricing} from "@/components/sections/Pricing";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-    const activeHero = await prisma.heroTemplate.findFirst({
-        where: {isActive: true},
-    });
+    const [activeHero, activeAbout] = await Promise.all([
+        prisma.heroTemplate.findFirst({ where: { isActive: true } }),
+        prisma.aboutTemplate.findFirst({ where: { isActive: true } }),
+    ]);
+    const about = activeAbout && aboutContentFromRecord(activeAbout);
 
     return (
         <div className="flex flex-col w-full">
@@ -21,7 +25,7 @@ export default async function Home() {
             ): (
                 <Hero />
                 )}
-            <About />
+            {about ? <AboutTemplateSection content={about} id="o-mnie" /> : <About />}
             <Specializations />
             <Pricing />
             <Calendar />

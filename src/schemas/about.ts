@@ -14,11 +14,15 @@ const imageUrl = requiredText(1000).refine(value => {
     }
 }, "Wybierz zdjęcie z aplikacji lub prześlij je do Vercel Blob.");
 
-const biography = requiredText(20000)
-    .transform(html => sanitizeHtml(html, {
+export function sanitizeAboutBiography(html: string) {
+    return sanitizeHtml(html, {
         allowedTags: ["p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li"],
         allowedAttributes: {},
-    }))
+    });
+}
+
+const biography = requiredText(20000)
+    .transform(sanitizeAboutBiography)
     .refine(html => sanitizeHtml(html, { allowedTags: [] }).replace(/&nbsp;/g, " ").trim().length > 0,
         "Biografia nie może być pusta.");
 
@@ -42,7 +46,8 @@ export const aboutTemplateSchema = z.strictObject({
 });
 
 export type AboutTemplateInput = z.input<typeof aboutTemplateSchema>;
-export type AboutTemplate = z.output<typeof aboutTemplateSchema> & {
+export type AboutContent = z.output<typeof aboutTemplateSchema>;
+export type AboutTemplate = AboutContent & {
     id: string;
     isActive: boolean;
     createdAt: string;

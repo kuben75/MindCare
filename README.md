@@ -49,9 +49,9 @@ This platform was not built just as a technical showcase; it was engineered to s
 
 ### Homepage section creators
 
-Open **Kreator sekcji** in the admin sidebar to manage **Hero**, **O mnie**, and **Obszary wsparcia**. Each editor has a live preview and a list of saved templates. Use **Opublikuj** to activate a template. Editing an active template updates the public homepage on save.
+Open **Kreator sekcji** in the admin sidebar to manage **Sekcja powitalna**, **O mnie**, and **Obszary wsparcia**. Each editor has a live preview and a list of saved templates. Use **Opublikuj** to activate a template. Editing an active template updates the public homepage on save.
 
-The first Hero template is published automatically. New About and Support templates are saved as drafts and can be published from their lists. When a section has no published template, the homepage displays its default content. The Support section uses the ZnanyLekarz profile URL from clinic settings.
+The first welcome template is published automatically. About and Support have a protected **Szablon główny** prefilled with the homepage content. Use **Edytuj** to change it directly or **Utwórz kopię** to start a draft from it. Publishing the main template restores it after another template has been published. The Support section uses the ZnanyLekarz profile URL from clinic settings.
 
 ## Architecture & Engineering Highlights
 

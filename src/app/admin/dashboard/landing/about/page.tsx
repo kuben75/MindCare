@@ -1,6 +1,7 @@
 import prisma from "@/infrastructure/prisma";
 import { requireAdminPage } from "@/lib/requireAdmin";
 import { CreatorList } from "../CreatorList";
+import { defaultAboutContent } from "@/lib/default-section-content";
 
 export default async function Page() {
     await requireAdminPage();
@@ -9,5 +10,5 @@ export default async function Page() {
         orderBy: { createdAt: "desc" },
     });
 
-    return <CreatorList templates={templates} section="about" />;
+    return <CreatorList templates={templates} section="about" defaultTitle={defaultAboutContent.title} />;
 }

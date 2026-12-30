@@ -10,6 +10,7 @@ import { GET, PUT, DELETE } from "@/app/api/admin/support-areas/[id]/route";
 import { PATCH } from "@/app/api/admin/support-areas/[id]/activate/route";
 import { requireAdmin } from "@/lib/requireAdmin";
 import type { SupportTemplate } from "@/schemas/support-areas";
+import { DEFAULT_SECTION_TEMPLATE_ID, defaultSupportContent } from "@/lib/default-section-content";
 
 vi.mock("@/lib/requireAdmin", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/infrastructure/prisma", () => ({ get default() { return client; } }));
@@ -57,6 +58,24 @@ async function createTemplate(): Promise<SupportTemplate> {
     expect(response.status).toBe(201);
     return response.json();
 }
+
+it("saves all main cards and allows users to return to the main template without deleting it", async () => {
+    const main = context(DEFAULT_SECTION_TEMPLATE_ID);
+    expect((await DELETE(request(), main)).status).toBe(409);
+    const result = await PUT(request({ ...defaultSupportContent, showReviews: false }), main);
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({
+        title: defaultSupportContent.title,
+        showReviews: false,
+        items: defaultSupportContent.items.map((item, position) => ({ ...item, position })),
+    });
+    const custom = await createTemplate();
+    expect((await PATCH(request(), context(custom.id))).status).toBe(200);
+    expect((await DELETE(request(), main)).status).toBe(409);
+    expect((await PATCH(request(), main)).status).toBe(200);
+    expect(await client.supportTemplate.count({ where: { isActive: true } })).toBe(0);
+    expect(await client.supportItem.count({ where: { templateId: DEFAULT_SECTION_TEMPLATE_ID } })).toBe(4);
+});
 
 it("rejects anonymous access to every operation", async () => {
     vi.mocked(requireAdmin).mockResolvedValue(null);

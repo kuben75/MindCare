@@ -1,20 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AboutTemplateSection } from "@/components/sections/AboutTemplateSection";
 import { uploadImage } from "@/lib/image-upload";
 import { aboutTemplateSchema, type AboutContent } from "@/schemas/about";
 import { saveTemplate } from "../template-requests";
 import { CreatorEditor, CreatorSaveButton, editorFormClass, editorInputClass as inputClass } from "../CreatorEditor";
+import { VisualChoices } from "../VisualChoices";
+import { BiographyField } from "./BiographyField";
 
 const emptyContent = aboutTemplateSchema.partial({ title: true, biographyHtml: true }).parse({});
-const layouts: Record<AboutContent["layout"], string> = {
-    TEXT_LEFT: "Tekst po lewej",
-    TEXT_RIGHT: "Tekst po prawej",
-    CENTERED: "Wyśrodkowany",
-    MINIMAL: "Minimalistyczny",
-};
 const visibility = {
     showImage: "Pokaż zdjęcie",
     showQuote: "Pokaż cytat",
@@ -34,7 +30,6 @@ export default function AboutForm({ initial, id, isActive }: {
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
-    const biography = useRef<HTMLTextAreaElement>(null);
     const router = useRouter();
 
     useEffect(() => () => {
@@ -48,17 +43,6 @@ export default function AboutForm({ initial, id, isActive }: {
     function chooseFile(value: File | null) {
         setFile(value);
         setPreviewUrl(value ? URL.createObjectURL(value) : null);
-    }
-
-    function format(open: string, close: string, placeholder: string) {
-        const field = biography.current;
-        if (!field) return;
-        const { selectionStart, selectionEnd } = field;
-        const selected = field.value.slice(selectionStart, selectionEnd) || placeholder;
-        field.setRangeText(open + selected + close, selectionStart, selectionEnd, "select");
-        update("biographyHtml", field.value);
-        field.focus();
-        field.setSelectionRange(selectionStart + open.length, selectionStart + open.length + selected.length);
     }
 
     async function submit(event: FormEvent<HTMLFormElement>) {
@@ -107,16 +91,8 @@ export default function AboutForm({ initial, id, isActive }: {
                             <input className={inputClass} maxLength={300} value={content.highlightedTitle}
                                    onChange={event => update("highlightedTitle", event.target.value)} />
                         </label>
-                        <div>
-                            <label htmlFor="about-biography">Biografia</label>
-                            <div className="my-2 flex flex-wrap gap-3 text-sm">
-                                <button type="button" className="font-bold underline" onClick={() => format("<strong>", "</strong>", "tekst")}>Pogrubienie</button>
-                                <button type="button" className="italic underline" onClick={() => format("<em>", "</em>", "tekst")}>Kursywa</button>
-                                <button type="button" className="underline" onClick={() => format("<p>", "</p>", "tekst")}>Akapit</button>
-                            </div>
-                            <textarea id="about-biography" ref={biography} className={inputClass} required rows={8} maxLength={20000}
-                                      value={content.biographyHtml} onChange={event => update("biographyHtml", event.target.value)} />
-                        </div>
+                        <BiographyField initialHtml={initial?.biographyHtml ?? ""} disabled={saving}
+                                        onChange={value => update("biographyHtml", value)} />
                         <label className="block">Cytat
                             <textarea className={inputClass} rows={3} maxLength={2000}
                                       value={content.quote} onChange={event => update("quote", event.target.value)} />
@@ -172,12 +148,13 @@ export default function AboutForm({ initial, id, isActive }: {
                                        onChange={event => update("imageAlt", event.target.value)} />
                             </label>
                         </div>
-                        <label className="block">Układ
-                            <select className={inputClass} value={content.layout}
-                                    onChange={event => update("layout", event.target.value as AboutContent["layout"])}>
-                                {Object.entries(layouts).map(([key, title]) => <option value={key} key={key}>{title}</option>)}
-                            </select>
-                        </label>
+                        <VisualChoices<AboutContent["layout"]> label="Układ sekcji" value={content.layout}
+                            onChange={value => update("layout", value)} options={[
+                                { value: "TEXT_LEFT", label: "Zdjęcie po prawej", diagram: "text-left" },
+                                { value: "TEXT_RIGHT", label: "Zdjęcie po lewej", diagram: "text-right" },
+                                { value: "CENTERED", label: "Zdjęcie nad tekstem", diagram: "centered" },
+                                { value: "MINIMAL", label: "Sam tekst", diagram: "text-only" },
+                            ]} />
                         <fieldset className="space-y-1">
                             <legend>Widoczność</legend>
                             {(Object.keys(visibility) as (keyof typeof visibility)[]).map(key => (

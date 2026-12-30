@@ -10,15 +10,20 @@ import {Contact} from "@/components/sections/Contact";
 import prisma from "@/infrastructure/prisma";
 import {HeroPreview} from "@/components/layout/HeroPreview";
 import {Pricing} from "@/components/sections/Pricing";
+import { DEFAULT_SECTION_TEMPLATE_ID } from "@/lib/default-section-content";
 
 export const dynamic = "force-dynamic";
+const publishedOrDefault = {
+    where: { OR: [{ isActive: true }, { id: DEFAULT_SECTION_TEMPLATE_ID }] },
+    orderBy: { isActive: "desc" as const },
+};
 
 export default async function Home() {
     const [activeHero, activeAbout, activeSupport] = await Promise.all([
         prisma.heroTemplate.findFirst({ where: { isActive: true } }),
-        prisma.aboutTemplate.findFirst({ where: { isActive: true } }),
+        prisma.aboutTemplate.findFirst(publishedOrDefault),
         prisma.supportTemplate.findFirst({
-            where: { isActive: true },
+            ...publishedOrDefault,
             include: { items: { orderBy: { position: "asc" } } },
         }),
     ]);

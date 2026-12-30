@@ -9,6 +9,7 @@ import { GET as list, POST } from "@/app/api/admin/about/route";
 import { GET, PUT, DELETE } from "@/app/api/admin/about/[id]/route";
 import { PATCH } from "@/app/api/admin/about/[id]/activate/route";
 import { requireAdmin } from "@/lib/requireAdmin";
+import { DEFAULT_SECTION_TEMPLATE_ID, defaultAboutContent } from "@/lib/default-section-content";
 
 vi.mock("@/lib/requireAdmin", () => ({ requireAdmin: vi.fn() }));
 vi.mock("@/infrastructure/prisma", () => ({ get default() { return client; } }));
@@ -45,6 +46,22 @@ const request = (body: unknown = data) => new Request("http://localhost/api/admi
     method: "POST", body: JSON.stringify(body),
 });
 const context = (id: string) => ({ params: Promise.resolve({ id }) });
+
+it("saves the main biography and disallows deleting it even when a custom template is active", async () => {
+    const main = context(DEFAULT_SECTION_TEMPLATE_ID);
+    expect((await DELETE(request(), main)).status).toBe(409);
+    const saved = await PUT(request({ ...defaultAboutContent, imageUrl: "/photo-horizontal.jpg" }), main);
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({
+        title: defaultAboutContent.title, biographyHtml: defaultAboutContent.biographyHtml, imageUrl: "/photo-horizontal.jpg",
+    });
+    const custom = await (await POST(request())).json();
+    expect((await PATCH(request(), context(custom.id))).status).toBe(200);
+    expect((await DELETE(request(), main)).status).toBe(409);
+    expect((await PATCH(request(), main)).status).toBe(200);
+    expect(await client.aboutTemplate.count({ where: { isActive: true } })).toBe(0);
+    expect(await client.aboutTemplate.count({ where: { id: DEFAULT_SECTION_TEMPLATE_ID } })).toBe(1);
+});
 
 it("rejects anonymous access to every operation", async () => {
     vi.mocked(requireAdmin).mockResolvedValue(null);

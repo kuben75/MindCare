@@ -18,6 +18,7 @@ export function sanitizeAboutBiography(html: string) {
     return sanitizeHtml(html, {
         allowedTags: ["p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li"],
         allowedAttributes: {},
+        transformTags: { div: "p" },
     });
 }
 

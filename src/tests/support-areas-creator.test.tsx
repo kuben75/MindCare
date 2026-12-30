@@ -39,7 +39,9 @@ it("updates the preview and saves reordered, hidden and removed cards correctly"
     }
 
     fireEvent.click(within(screen.getByRole("group", { name: "Karta 2" })).getByText("Przesuń w górę"));
-    fireEvent.change(within(screen.getByRole("group", { name: "Karta 1" })).getByLabelText("Ikona"), { target: { value: "HEART" } });
+    const first = within(screen.getByRole("group", { name: "Karta 1" }));
+    fireEvent.click(first.getByText("Ikona: Bez ikony"));
+    fireEvent.click(first.getByRole("button", { name: "Serce" }));
     fireEvent.click(within(screen.getByRole("group", { name: "Karta 3" })).getByText("Usuń kartę"));
     fireEvent.click(within(screen.getByRole("group", { name: "Karta 3" })).getByLabelText("Pokaż kartę"));
     expect(preview.getAllByRole("heading", { level: 3 }).map(heading => heading.textContent)).toEqual(["Relacje", "Trauma"]);
@@ -47,7 +49,7 @@ it("updates the preview and saves reordered, hidden and removed cards correctly"
     expect(preview.getByText("Opis sekcji")).toBeTruthy();
     expect(preview.queryByRole("link", { name: /ZnanyLekarz/ })).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("Układ"), { target: { value: "ACCORDION" } });
+    fireEvent.click(screen.getByRole("button", { name: "Rozwijane karty" }));
     expect(preview.getByText("Relacje").closest("details")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Zapisz szkic" }));
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin/dashboard/landing/support-areas"));

@@ -8,7 +8,7 @@ import { ConfirmContext } from "@/context/ConfirmContext";
 import { changeTemplate } from "./template-requests";
 import { creatorSections, type CreatorSection } from "./creator-sections";
 
-export type TemplateSummary = { id: string; title: string; isActive: boolean; imageUrl?: string; details?: string };
+export type TemplateSummary = { id: string; title: string; isActive: boolean; isDefault?: boolean; imageUrl?: string; details?: string };
 
 export default function TemplateActions({ templates, section }: {
     templates: TemplateSummary[];
@@ -43,26 +43,28 @@ export default function TemplateActions({ templates, section }: {
             {message && <p role={message.error ? "alert" : "status"} className={message.error ? "text-red-700 dark:text-red-300" : ""}>{message.text}</p>}
             <ul className="space-y-3">
                 {templates.map(template => (
-                    <li key={template.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 shadow-sm dark:bg-zinc-800">
+                    <li key={template.id} className={`flex flex-wrap items-center gap-4 rounded-2xl border bg-white p-5 text-graphite shadow-sm dark:bg-zinc-800 dark:text-zinc-100
+                        ${template.isDefault ? "border-sage/75 dark:border-sage/65" : "border-beige-dark/40 dark:border-zinc-700"}`}>
                         {template.imageUrl && (
                             <Image src={template.imageUrl} alt="" width={80} height={64}
                                    className="h-16 w-20 shrink-0 rounded-lg object-cover" />
                         )}
                         <div className="min-w-0 flex-1 break-words">
+                            {template.isDefault && <p className="text-sm font-semibold text-graphite dark:text-emerald-200">Szablon główny</p>}
                             <h2 className="font-medium">{template.title}</h2>
                             <p className="text-sm text-graphite/70 dark:text-zinc-300">{template.isActive ? "Opublikowany" : "Nieopublikowany"}</p>
                             {template.details && <p className="text-xs text-graphite/70 dark:text-zinc-300">{template.details}</p>}
                         </div>
                         <div className="flex flex-wrap items-center gap-4 text-sm">
-                            <Link className="underline underline-offset-4" href={`${creatorSections[section].path}/edit/${template.id}`}>Edytuj</Link>
-                            {!template.isActive && (
-                                <>
-                                    <button type="button" className="underline underline-offset-4 disabled:opacity-50" disabled={pending}
-                                            onClick={() => change(template, "activate")}>Opublikuj</button>
-                                    <button type="button" className="text-red-700 underline underline-offset-4 disabled:opacity-50 dark:text-red-300"
-                                            disabled={pending} onClick={() => change(template, "delete")}>Usuń</button>
-                                </>
-                            )}
+                            <Link className="rounded-lg bg-beige-light px-3 py-2 font-semibold dark:bg-zinc-700 dark:text-white"
+                                  href={`${creatorSections[section].path}/edit/${template.id}`}>Edytuj</Link>
+                            {template.isDefault && <Link className="underline underline-offset-4"
+                                href={`${creatorSections[section].path}/new?from=main`}>Utwórz kopię</Link>}
+                            {!template.isActive && <button type="button" className="underline underline-offset-4 disabled:opacity-50"
+                                disabled={pending} onClick={() => change(template, "activate")}>Opublikuj</button>}
+                            {!template.isActive && !template.isDefault && <button type="button"
+                                className="text-red-700 underline underline-offset-4 disabled:opacity-50 dark:text-red-300"
+                                disabled={pending} onClick={() => change(template, "delete")}>Usuń</button>}
                         </div>
                     </li>
                 ))}

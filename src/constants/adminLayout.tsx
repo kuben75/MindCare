@@ -69,7 +69,7 @@ export const MENU_ITEMS = [
         name: "Kreator sekcji",
         href: "/admin/dashboard/landing",
         children: [
-            { name: "Kreator Hero", href: "/admin/dashboard/landing" },
+            { name: "Kreator sekcji powitalnej", href: "/admin/dashboard/landing" },
             { name: "Kreator sekcji „O mnie”", href: "/admin/dashboard/landing/about" },
             { name: "Kreator obszarów wsparcia", href: "/admin/dashboard/landing/support-areas" },
         ],

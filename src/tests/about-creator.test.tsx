@@ -26,7 +26,9 @@ describe("Kreator sekcji O mnie", () => {
     it("renders a live preview and saves sanitized draft content to the collection", async () => {
         render(<AboutForm />);
         fireEvent.change(screen.getByLabelText("Nagłówek", { exact: true }), { target: { value: "Psycholog" } });
-        fireEvent.change(screen.getByLabelText("Biografia"), { target: { value: "<p><strong>Biografia</strong></p><script>bad()</script>" } });
+        const editor = screen.getByRole("textbox", { name: "Biografia" });
+        editor.innerHTML = "<p><strong>Biografia</strong></p><script>bad()</script>";
+        fireEvent.input(editor);
         fireEvent.change(screen.getByLabelText("Kwalifikacje (po jednej w wierszu)"), { target: { value: "Psychologia\n\nTrauma\n" } });
         const preview = within(screen.getByRole("complementary", { name: "Podgląd na żywo" }));
         expect(preview.getByRole("heading", { name: "Psycholog" })).toBeTruthy();

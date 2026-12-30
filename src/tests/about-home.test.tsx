@@ -45,7 +45,9 @@ it("renders only visible cards from the published template at the public anchor"
     });
     const { container } = render(await Home());
     expect(findActiveSupport).toHaveBeenLastCalledWith({
-        where: { isActive: true }, include: { items: { orderBy: { position: "asc" } } },
+        where: { OR: [{ isActive: true }, { id: "default" }] },
+        orderBy: { isActive: "desc" },
+        include: { items: { orderBy: { position: "asc" } } },
     });
     expect(container.querySelector("#specjalizacja h2")?.textContent).toBe("Jak mogę pomóc?");
     expect(screen.getByText("Relacje")).toBeTruthy();
@@ -59,7 +61,10 @@ it("renders the active section at the existing anchor", async () => {
         id: "template", isActive: true, createdAt: new Date(), updatedAt: new Date(),
     });
     const { container } = render(await Home());
-    expect(findActiveAbout).toHaveBeenLastCalledWith({ where: { isActive: true } });
+    expect(findActiveAbout).toHaveBeenLastCalledWith({
+        where: { OR: [{ isActive: true }, { id: "default" }] },
+        orderBy: { isActive: "desc" },
+    });
     expect(container.querySelector("#o-mnie h2")?.textContent).toBe("Nowa biografia");
     expect(screen.getByText("Treść publiczna")).toBeTruthy();
     expect(screen.queryByText("Psycholog z wyboru,", { exact: false })).toBeNull();

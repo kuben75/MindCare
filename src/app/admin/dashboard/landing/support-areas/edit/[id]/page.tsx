@@ -3,6 +3,7 @@ import prisma from "@/infrastructure/prisma";
 import { requireAdminPage } from "@/lib/requireAdmin";
 import { supportContentFromRecord } from "@/lib/support-content";
 import SupportForm from "../../SupportForm";
+import { DEFAULT_SECTION_TEMPLATE_ID, defaultSupportContent } from "@/lib/default-section-content";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
     await requireAdminPage();
@@ -11,7 +12,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         where: { id },
         include: { items: { orderBy: { position: "asc" } } },
     });
-    if (!template) notFound();
+    const main = id === DEFAULT_SECTION_TEMPLATE_ID;
+    if (!template && !main) notFound();
 
-    return <SupportForm id={id} initial={supportContentFromRecord(template)} isActive={template.isActive} />;
+    const initial = template ? supportContentFromRecord(template) : defaultSupportContent;
+    const isActive = main ? !await prisma.supportTemplate.count({ where: { isActive: true } }) : template?.isActive;
+    return <SupportForm id={id} initial={initial} isActive={isActive} />;
 }

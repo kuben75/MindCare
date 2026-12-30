@@ -69,5 +69,21 @@ export function SupportTemplateSection({ content, id }: { content: SupportConten
 }
 
 function CardDescription({ description }: { description: string }) {
-    return <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-graphite/80 dark:text-zinc-300">{description}</p>;
+    const blocks: { list: boolean; lines: string[] }[] = [];
+    for (const line of description.split(/\r?\n/)) {
+        const bullet = line.match(/^\s*-\s+(\S.*)$/);
+        const list = Boolean(bullet);
+        const previous = blocks.at(-1);
+        const text = bullet?.[1] ?? line;
+        if (previous?.list === list) previous.lines.push(text);
+        else blocks.push({ list, lines: [text] });
+    }
+
+    return (
+        <div className="mt-2 space-y-2 break-words text-sm leading-relaxed text-graphite/80 dark:text-zinc-300">
+            {blocks.map(({ list, lines }, index) => list
+                ? <ul key={index} className="list-disc space-y-1 pl-5">{lines.map((line, i) => <li key={i}>{line}</li>)}</ul>
+                : <p key={index} className="whitespace-pre-wrap">{lines.join("\n")}</p>)}
+        </div>
+    );
 }

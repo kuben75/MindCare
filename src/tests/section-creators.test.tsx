@@ -15,12 +15,22 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+it.each(["about", "support-areas"] as const)("shows a protected editable main template for %s", section => {
+    render(<CreatorList section={section} templates={[]} defaultTitle="Treść z obecnej strony" />);
+    const main = within(screen.getByRole("listitem"));
+    expect(main.getByText("Szablon główny")).toBeTruthy();
+    expect(main.getByText("Opublikowany")).toBeTruthy();
+    expect(main.getByRole("link", { name: "Edytuj" }).getAttribute("href")).toBe(`/admin/dashboard/landing/${section}/edit/default`);
+    expect(main.getByRole("link", { name: "Utwórz kopię" }).getAttribute("href")).toBe(`/admin/dashboard/landing/${section}/new?from=main`);
+    expect(main.queryByRole("button", { name: "Usuń" })).toBeNull();
+});
+
 it("shows Hero changes in the shared preview and saves the form to the existing create endpoint", async () => {
     render(<HeroForm />);
     const preview = within(screen.getByRole("complementary", { name: "Podgląd na żywo" }));
     expect(preview.getAllByRole("link").every(link => link.tabIndex === -1)).toBe(true);
     fireEvent.change(screen.getByLabelText("Hasło główne"), { target: { value: "Witaj" } });
-    fireEvent.change(screen.getByLabelText("Położenie zdjęcia"), { target: { value: "TEXT_RIGHT" } });
+    fireEvent.click(screen.getByRole("button", { name: "Po lewej" }));
     fireEvent.click(screen.getByLabelText("Pokaż przycisk główny"));
     expect(preview.getByRole("heading", { name: "Witaj" })).toBeTruthy();
     expect(preview.queryByRole("link", { name: "Poznaj moje podejście" })).toBeNull();

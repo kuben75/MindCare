@@ -6,18 +6,13 @@ import { supportIcons, SupportTemplateSection } from "@/components/sections/Supp
 import { supportTemplateSchema, type SupportContent } from "@/schemas/support-areas";
 import { saveTemplate } from "../template-requests";
 import { CreatorEditor, CreatorSaveButton, editorFormClass, editorInputClass as inputClass } from "../CreatorEditor";
+import { VisualChoices } from "../VisualChoices";
 
 type Card = SupportContent["items"][number];
 type EditorCard = { key: number; value: Card };
 type SectionFields = Omit<SupportContent, "items">;
 
 const path = "/admin/dashboard/landing/support-areas";
-const layouts: Record<SupportContent["layout"], string> = {
-    CLASSIC: "Klasyczny",
-    GRID: "Siatka",
-    LIST: "Lista",
-    ACCORDION: "Akordeon",
-};
 
 export default function SupportForm({ initial, id, isActive }: {
     initial?: SupportContent;
@@ -104,12 +99,13 @@ export default function SupportForm({ initial, id, isActive }: {
                             <textarea className={inputClass} value={fields.description} rows={3} maxLength={3000}
                                       onChange={event => update("description", event.target.value)} />
                         </label>
-                        <label className="block">Układ
-                            <select className={inputClass} value={fields.layout}
-                                    onChange={event => update("layout", event.target.value as SupportContent["layout"])}>
-                                {Object.entries(layouts).map(([key, title]) => <option value={key} key={key}>{title}</option>)}
-                            </select>
-                        </label>
+                        <VisualChoices<SupportContent["layout"]> label="Układ kart" value={fields.layout}
+                            onChange={value => update("layout", value)} options={[
+                                { value: "CLASSIC", label: "Dwie kolumny", diagram: "classic" },
+                                { value: "GRID", label: "Siatka", diagram: "grid" },
+                                { value: "LIST", label: "Lista", diagram: "list" },
+                                { value: "ACCORDION", label: "Rozwijane karty", diagram: "accordion" },
+                            ]} />
                         <label className="flex items-start gap-2">
                             <input type="checkbox" className="mt-1" checked={fields.showReviews}
                                    onChange={event => update("showReviews", event.target.checked)} />
@@ -128,14 +124,21 @@ export default function SupportForm({ initial, id, isActive }: {
                                         <textarea className={inputClass} required rows={3} maxLength={2000} value={value.description}
                                                   onChange={event => updateCard(key, { description: event.target.value })} />
                                     </label>
-                                    <label className="block">Ikona
-                                        <select className={inputClass} value={value.icon}
-                                                onChange={event => updateCard(key, { icon: event.target.value as Card["icon"] })}>
-                                            {Object.entries(supportIcons).map(([icon, { label }]) => (
-                                                <option key={icon} value={icon}>{label}</option>
+                                    <p className="text-sm text-graphite/80 dark:text-zinc-300">Enter dodaje nowy wiersz. Zacznij wiersz od „- ”, aby dodać punkt listy.</p>
+                                    <details className="rounded-xl border border-sage/45 bg-beige-light/40 p-3 dark:border-zinc-600 dark:bg-zinc-900/60">
+                                        <summary className="cursor-pointer font-medium">Ikona: {supportIcons[value.icon].label}</summary>
+                                        <div className="mt-3 grid grid-cols-2 gap-2">
+                                            {(Object.keys(supportIcons) as Card["icon"][]).map(icon => (
+                                                <button type="button" key={icon} aria-pressed={icon === value.icon}
+                                                        onClick={() => updateCard(key, { icon })}
+                                                        className={`rounded-lg border p-2 text-sm ${icon === value.icon
+                                                            ? "border-sage bg-sage/25 ring-1 ring-sage dark:text-emerald-100"
+                                                            : "border-beige-dark bg-white dark:border-zinc-600 dark:bg-zinc-800"}`}>
+                                                    <span aria-hidden="true">{supportIcons[icon].glyph}</span> {supportIcons[icon].label}
+                                                </button>
                                             ))}
-                                        </select>
-                                    </label>
+                                        </div>
+                                    </details>
                                     <label className="flex items-center gap-2">
                                         <input type="checkbox" checked={value.isVisible}
                                                onChange={event => updateCard(key, { isVisible: event.target.checked })} />
